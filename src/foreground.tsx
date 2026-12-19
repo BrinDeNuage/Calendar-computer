@@ -9,13 +9,13 @@ import i18n, { initI18n } from './lib/i18n'
 import App from './App.tsx'
 import { config } from './config'
 import { withBase } from './lib/basePath'
-import { startDynamicFavicon } from './lib/dynamicFavicon'
+//import { startDynamicFavicon } from './lib/dynamicFavicon'
 import { calendarStoreHydrated } from './store/calendarStore'
 import { contactStoreHydrated } from './store/contactStore'
 
 // Browser tab icon: current local day. No-ops on Capacitor; index.html keeps
 // /calino-icon.svg as the no-JavaScript fallback.
-startDynamicFavicon()
+//startDynamicFavicon()
 
 // Register service worker when enabled (requires self-hosting with proper CSP headers)
 if (config.enableServiceWorker && 'serviceWorker' in navigator) {
