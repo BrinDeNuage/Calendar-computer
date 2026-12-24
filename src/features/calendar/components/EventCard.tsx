@@ -432,6 +432,7 @@ export const EventCard = React.memo(function EventCard({
       document.removeEventListener('pointercancel', handleResizeEndRef.current)
     }
 
+    let resized = false
     const handleResizeMove = (moveEvent: PointerEvent): void => {
       if (resizeStartY.current === null || resizeStartEnd.current === null) return
 
@@ -448,11 +449,21 @@ export const EventCard = React.memo(function EventCard({
 
       if (newEnd > toEventInstant(event.start, event.timezone)) {
         updateEvent(event.id, { end: newEnd.toISOString() })
+        resized = true
       }
     }
 
     const handleResizeEnd = (): void => {
       setIsResizing(false)
+      // Perso : à l'origine, étirer un événement ne changeait que l'affichage
+      // local. La nouvelle heure de fin doit aussi partir vers le serveur.
+      if (resized) {
+        resized = false
+        const saved = useCalendarStore.getState().events.find((e) => e.id === event.id)
+        if (saved && saved.end !== event.end) {
+          void safeCalDAVUpdate(updateCalDAVEvent, saved.calendarId, saved, {})
+        }
+      }
       resizeStartY.current = null
       resizeStartEnd.current = null
       document.removeEventListener('pointermove', handleResizeMove)
