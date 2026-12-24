@@ -134,6 +134,9 @@ function enqueueRollingWrite<T>(key: string, task: () => Promise<T>): Promise<T>
  * until the server-side file is fixed.
  */
 const reportedUnreadable = new Set<string>()
+// Perso : la synchro tourne chaque minute, ne pas répéter les mêmes alertes.
+let reportedBroken = 0
+let reportedDuplicates = 0
 
 const MAX_RETRIES = 10
 
@@ -2083,15 +2086,17 @@ export function useCalDAVInstance(): UseCalDAVReturn {
 
         // Check for broken events after sync and notify
         const brokenEventsAfterSync = useCalendarStore.getState().brokenEvents
-        if (brokenEventsAfterSync.length > 0) {
+        if (brokenEventsAfterSync.length > reportedBroken) {
           showBrokenEventsNotification(brokenEventsAfterSync.length)
         }
+        reportedBroken = brokenEventsAfterSync.length
 
         // Surface any duplicate-UID data issues detected during the sync (#22)
         const duplicateIssuesAfterSync = useCalendarStore.getState().duplicateUidIssues
-        if (duplicateIssuesAfterSync.length > 0) {
+        if (duplicateIssuesAfterSync.length > reportedDuplicates) {
           showDuplicateUidNotification(duplicateIssuesAfterSync.length)
         }
+        reportedDuplicates = duplicateIssuesAfterSync.length
 
         // Unreadable resources are left as they are (#228); say so once per
         // resource rather than leaving only a console warning.

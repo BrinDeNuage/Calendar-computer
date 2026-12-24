@@ -2,6 +2,7 @@ import type { ReactNode, JSX } from 'react'
 import { CalDAVContext } from './calDAVContext'
 import { useCalDAVInstance } from './useCalDAV'
 import { useJmapPush } from './useJmapPush'
+import { useAutoSync } from '@/lib/perso/useAutoSync'
 
 /**
  * Creates the one CalDAV instance the whole app shares.
@@ -17,5 +18,9 @@ import { useJmapPush } from './useJmapPush'
 export function CalDAVProvider({ children }: { children: ReactNode }): JSX.Element {
   const caldav = useCalDAVInstance()
   useJmapPush(caldav.accounts, caldav.syncAccount)
+  useAutoSync(
+    caldav.accounts.map((account) => account.id),
+    caldav.syncAccount
+  )
   return <CalDAVContext.Provider value={caldav}>{children}</CalDAVContext.Provider>
 }
